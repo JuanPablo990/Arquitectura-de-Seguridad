@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Secure App – Login</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 40px 48px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .card h1 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #a78bfa;
+        }
+
+        .card p.subtitle {
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 6px;
+            margin-top: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.07);
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus { border-color: #a78bfa; }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #7c3aed, #a78bfa);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+
+        #message {
+            margin-top: 20px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            display: none;
+            text-align: center;
+        }
+
+        #message.success {
+            background: rgba(52,211,153,0.15);
+            border: 1px solid rgba(52,211,153,0.4);
+            color: #6ee7b7;
+            display: block;
+        }
+
+        #message.error {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.4);
+            color: #fca5a5;
+            display: block;
+        }
+
+        #hello-section { display: none; margin-top: 20px; }
+
+        #hello-section button {
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+        }
+
+        #hello-response {
+            margin-top: 14px;
+            padding: 14px;
+            background: rgba(14,165,233,0.1);
+            border: 1px solid rgba(14,165,233,0.3);
+            border-radius: 8px;
+            color: #7dd3fc;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .lock-icon {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="lock-icon">🔐</div>
+    <h1>Secure App</h1>
+    <p class="subtitle">Conexión protegida con TLS — Spring Boot Backend</p>
+
+    <form id="login-form">
+        <label for="username">Usuario</label>
+        <input type="text" id="username" placeholder="admin" required/>
+
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" placeholder="••••••••" required/>
+
+        <button type="submit">Iniciar sesión</button>
+    </form>
+
+    <div id="message"></div>
+
+    <div id="hello-section">
+        <button id="hello-btn" type="button">Llamar a /hello (servicio protegido)</button>
+        <div id="hello-response"></div>
+    </div>
+</div>
+
+<script>
+    // Change this to the actual Spring Boot server URL when deployed on AWS
+    const BACKEND_URL = window.location.hostname === 'localhost'
+        ? 'https://localhost:5000'
+        : 'https://' + window.location.hostname + ':5000';
+
+    const form = document.getElementById('login-form');
+    const msgDiv = document.getElementById('message');
+    const helloSection = document.getElementById('hello-section');
+    const helloBtn = document.getElementById('hello-btn');
+    const helloResponse = document.getElementById('hello-response');
+
+    let authHeader = null;
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        msgDiv.className = '';
+        msgDiv.style.display = 'none';
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.status === 'success') {
+                // Store Base64 credentials for subsequent authenticated calls
+                authHeader = 'Basic ' + btoa(username + ':' + password);
+                msgDiv.textContent = '✅ ' + data.message;
+                msgDiv.className = 'success';
+                helloSection.style.display = 'block';
+            } else {
+                msgDiv.textContent = '❌ ' + data.message;
+                msgDiv.className = 'error';
+            }
+        } catch (err) {
+            msgDiv.textContent = '❌ Error de conexión: ' + err.message;
+            msgDiv.className = 'error';
+        }
+    });
+
+    helloBtn.addEventListener('click', async () => {
+        helloResponse.style.display = 'none';
+        try {
+            const response = await fetch(`${BACKEND_URL}/hello`, {
+                headers: { 'Authorization': authHeader }
+            });
+            const text = await response.text();
+            helloResponse.textContent = '🟢 Respuesta del servidor: ' + text;
+            helloResponse.style.display = 'block';
+        } catch (err) {
+            helloResponse.textContent = '❌ Error: ' + err.message;
+            helloResponse.style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>

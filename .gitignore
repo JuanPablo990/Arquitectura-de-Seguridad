@@ -1,0 +1,29 @@
+# Maven build output
+target/
+
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+
+# Keystores and certificates — DO NOT commit secrets
+src/main/resources/keystore/ecikeystore.p12
+keystores/
+*.p12
+*.jks
+*.cer
+
+# Environment files
+.env
+*.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
