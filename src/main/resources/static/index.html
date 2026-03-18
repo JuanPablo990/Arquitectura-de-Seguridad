@@ -3,216 +3,181 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Secure App – Login</title>
+    <title>Secure App – Login Simple</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
         body {
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
             display: flex;
-            align-items: center;
             justify-content: center;
-            color: #fff;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
         }
 
-        .card {
-            background: rgba(255,255,255,0.08);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 16px;
-            padding: 40px 48px;
+        .container {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             width: 100%;
-            max-width: 420px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            max-width: 400px;
         }
 
-        .card h1 {
+        h1 {
             text-align: center;
-            font-size: 1.8rem;
-            margin-bottom: 8px;
-            color: #a78bfa;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
         }
 
-        .card p.subtitle {
-            text-align: center;
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.5);
-            margin-bottom: 28px;
+        .form-group {
+            margin-bottom: 1rem;
         }
 
         label {
             display: block;
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.7);
-            margin-bottom: 6px;
-            margin-top: 16px;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
         }
 
         input {
             width: 100%;
-            padding: 12px 16px;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.2);
-            background: rgba(255,255,255,0.07);
-            color: #fff;
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.2s;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
         }
-
-        input:focus { border-color: #a78bfa; }
 
         button {
             width: 100%;
-            margin-top: 24px;
-            padding: 13px;
+            padding: 0.75rem;
+            background-color: #007bff;
+            color: white;
             border: none;
-            border-radius: 8px;
-            background: linear-gradient(90deg, #7c3aed, #a78bfa);
-            color: #fff;
-            font-size: 1rem;
-            font-weight: 600;
+            border-radius: 4px;
             cursor: pointer;
-            transition: opacity 0.2s, transform 0.1s;
+            font-size: 1rem;
+            margin-top: 1rem;
         }
 
-        button:hover { opacity: 0.9; transform: translateY(-1px); }
-        button:active { transform: translateY(0); }
+        button:hover {
+            background-color: #0056b3;
+        }
 
         #message {
-            margin-top: 20px;
-            padding: 12px 16px;
-            border-radius: 8px;
-            font-size: 0.88rem;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 4px;
             display: none;
             text-align: center;
         }
 
-        #message.success {
-            background: rgba(52,211,153,0.15);
-            border: 1px solid rgba(52,211,153,0.4);
-            color: #6ee7b7;
-            display: block;
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block !important; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; display: block !important; }
+
+        #hello-section {
+            margin-top: 1.5rem;
+            border-top: 1px solid #eee;
+            padding-top: 1.5rem;
+            display: none;
         }
 
-        #message.error {
-            background: rgba(239,68,68,0.15);
-            border: 1px solid rgba(239,68,68,0.4);
-            color: #fca5a5;
-            display: block;
-        }
-
-        #hello-section { display: none; margin-top: 20px; }
-
-        #hello-section button {
-            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-        }
+        #hello-btn { background-color: #28a745; }
+        #hello-btn:hover { background-color: #218838; }
 
         #hello-response {
-            margin-top: 14px;
-            padding: 14px;
-            background: rgba(14,165,233,0.1);
-            border: 1px solid rgba(14,165,233,0.3);
-            border-radius: 8px;
-            color: #7dd3fc;
-            font-size: 0.9rem;
-            display: none;
-        }
-
-        .lock-icon {
-            text-align: center;
-            font-size: 2.5rem;
-            margin-bottom: 12px;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            font-family: monospace;
+            word-break: break-all;
         }
     </style>
 </head>
 <body>
-<div class="card">
-    <div class="lock-icon">🔐</div>
-    <h1>Secure App</h1>
-    <p class="subtitle">Conexión protegida con TLS — Spring Boot Backend</p>
+    <div class="container">
+        <h1>Secure App Login</h1>
+        
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Usuario:</label>
+                <input type="text" id="username" placeholder="admin" required/>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Contraseña:</label>
+                <input type="password" id="password" placeholder="••••••••" required/>
+            </div>
+            
+            <button type="submit">Iniciar Sesión</button>
+        </form>
 
-    <form id="login-form">
-        <label for="username">Usuario</label>
-        <input type="text" id="username" placeholder="admin" required/>
+        <div id="message"></div>
 
-        <label for="password">Contraseña</label>
-        <input type="password" id="password" placeholder="••••••••" required/>
-
-        <button type="submit">Iniciar sesión</button>
-    </form>
-
-    <div id="message"></div>
-
-    <div id="hello-section">
-        <button id="hello-btn" type="button">Llamar a /hello (servicio protegido)</button>
-        <div id="hello-response"></div>
+        <div id="hello-section">
+            <button id="hello-btn">Consultar /hello</button>
+            <div id="hello-response" style="display: none;"></div>
+        </div>
     </div>
-</div>
 
-<script>
-    // Change this to the actual Spring Boot server URL when deployed on AWS
-    const BACKEND_URL = window.location.hostname === 'localhost'
-        ? 'https://localhost:5000'
-        : 'https://' + window.location.hostname + ':5000';
+    <script>
+        const BACKEND_URL = window.location.protocol + '//' + window.location.host;
 
-    const form = document.getElementById('login-form');
-    const msgDiv = document.getElementById('message');
-    const helloSection = document.getElementById('hello-section');
-    const helloBtn = document.getElementById('hello-btn');
-    const helloResponse = document.getElementById('hello-response');
+        const form = document.getElementById('login-form');
+        const msgDiv = document.getElementById('message');
+        const helloSection = document.getElementById('hello-section');
+        const helloBtn = document.getElementById('hello-btn');
+        const helloResponse = document.getElementById('hello-response');
 
-    let authHeader = null;
+        let authHeader = null;
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const username = document.getElementById('username').value.trim();
-        const password = document.getElementById('password').value;
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
 
-        msgDiv.className = '';
-        msgDiv.style.display = 'none';
+            msgDiv.style.display = 'none';
 
-        try {
-            const response = await fetch(`${BACKEND_URL}/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
-            });
+            try {
+                const response = await fetch(`${BACKEND_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
 
-            const data = await response.json();
+                const data = await response.json();
 
-            if (response.ok && data.status === 'success') {
-                // Store Base64 credentials for subsequent authenticated calls
-                authHeader = 'Basic ' + btoa(username + ':' + password);
-                msgDiv.textContent = '✅ ' + data.message;
-                msgDiv.className = 'success';
-                helloSection.style.display = 'block';
-            } else {
-                msgDiv.textContent = '❌ ' + data.message;
+                if (response.ok && data.status === 'success') {
+                    authHeader = 'Basic ' + btoa(username + ':' + password);
+                    msgDiv.textContent = '✅ ' + data.message;
+                    msgDiv.className = 'success';
+                    helloSection.style.display = 'block';
+                } else {
+                    msgDiv.textContent = '❌ ' + (data.message || 'Error en login');
+                    msgDiv.className = 'error';
+                }
+            } catch (err) {
+                msgDiv.textContent = '❌ Error de conexión: ' + err.message;
                 msgDiv.className = 'error';
             }
-        } catch (err) {
-            msgDiv.textContent = '❌ Error de conexión: ' + err.message;
-            msgDiv.className = 'error';
-        }
-    });
+        });
 
-    helloBtn.addEventListener('click', async () => {
-        helloResponse.style.display = 'none';
-        try {
-            const response = await fetch(`${BACKEND_URL}/hello`, {
-                headers: { 'Authorization': authHeader }
-            });
-            const text = await response.text();
-            helloResponse.textContent = '🟢 Respuesta del servidor: ' + text;
-            helloResponse.style.display = 'block';
-        } catch (err) {
-            helloResponse.textContent = '❌ Error: ' + err.message;
-            helloResponse.style.display = 'block';
-        }
-    });
-</script>
+        helloBtn.addEventListener('click', async () => {
+            helloResponse.style.display = 'none';
+            try {
+                const response = await fetch(`${BACKEND_URL}/hello`, {
+                    headers: { 'Authorization': authHeader }
+                });
+                const text = await response.text();
+                helloResponse.textContent = 'Servidor dice: ' + text;
+                helloResponse.style.display = 'block';
+            } catch (err) {
+                helloResponse.textContent = 'Error: ' + err.message;
+                helloResponse.style.display = 'block';
+            }
+        });
+    </script>
 </body>
 </html>
